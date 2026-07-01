@@ -1,8 +1,9 @@
 package com.statestreet.car_reservation.controllers;
 
+import com.statestreet.car_reservation.dtos.FieldValidationError;
+import com.statestreet.car_reservation.dtos.ValidationErrorResponse;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,14 +14,20 @@ import java.util.List;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
-        List<String> errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(e -> e.getField() + ": " + e.getDefaultMessage())
+    public ResponseEntity<ValidationErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+        List<FieldValidationError> errors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(e -> new FieldValidationError(e.getField(), e.getDefaultMessage()))
                 .toList();
 
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Validation Failed");
-        problem.setProperty("errors", errors);
-        return problem;
+        ValidationErrorResponse body = new ValidationErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "Validation Failed",
+                errors
+        );
+
+        return ResponseEntity.badRequest().body(body);
     }
 }
