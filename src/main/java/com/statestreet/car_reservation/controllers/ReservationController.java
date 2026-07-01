@@ -1,7 +1,10 @@
 package com.statestreet.car_reservation.controllers;
 
 import com.statestreet.car_reservation.dtos.CreateReservationRequest;
+import com.statestreet.car_reservation.models.Reservation;
+import com.statestreet.car_reservation.services.ReservationService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,9 +15,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/reservations")
 public class ReservationController {
 
+    private final ReservationService reservationService;
+
+    public ReservationController(ReservationService reservationService) {
+        this.reservationService = reservationService;
+    }
+
     @PostMapping
-    public ResponseEntity<Void> create(@Valid @RequestBody CreateReservationRequest request) {
-        // todo: delegate to service
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Reservation> create(@Valid @RequestBody CreateReservationRequest request) {
+        Reservation reservation = reservationService.reserve(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(reservation);
     }
 }

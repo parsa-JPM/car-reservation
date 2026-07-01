@@ -1,7 +1,9 @@
 package com.statestreet.car_reservation.controllers;
 
+import com.statestreet.car_reservation.dtos.ErrorResponse;
 import com.statestreet.car_reservation.dtos.FieldValidationError;
 import com.statestreet.car_reservation.dtos.ValidationErrorResponse;
+import com.statestreet.car_reservation.exceptions.NoCarAvailableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -29,5 +31,16 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(NoCarAvailableException.class)
+    public ResponseEntity<ErrorResponse> handleNoCarAvailable(NoCarAvailableException ex) {
+        ErrorResponse body = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 }
