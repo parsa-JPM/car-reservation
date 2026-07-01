@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 public record CreateReservationRequest(
         @NotBlank String userName,
         @NotNull CarType carType,
-        @NotNull @Future LocalDateTime startDateTime,
+        @NotNull @Future ZonedDateTime startDateTime,
         @Min(1) int days
 ) {}

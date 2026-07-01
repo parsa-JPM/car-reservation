@@ -2,11 +2,13 @@ package com.statestreet.car_reservation.models;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Getter
+@Setter
 public class Reservation {
 
     @Id
@@ -21,20 +23,20 @@ public class Reservation {
     private String userName;
 
     @Column(nullable = false)
-    private LocalDateTime startDateTime;
+    private Instant startDateTime;
 
     @Column(nullable = false)
-    private LocalDateTime endDateTime;
+    private Instant endDateTime;
 
     protected Reservation() {}
 
-    public Reservation(CarType carType, String userName, LocalDateTime startDateTime, int days) {
-        // todo make these exception with controller advice or move validation from here 
+    public Reservation(CarType carType, String userName, Instant startDateTime, int days) {
+        // todo make these exception with controller advice or move validation from here
         if (days <= 0) throw new IllegalArgumentException("days must be positive");
         if (startDateTime == null) throw new IllegalArgumentException("startDateTime is required");
         this.carType = carType;
         this.userName = userName;
         this.startDateTime = startDateTime;
-        this.endDateTime = startDateTime.plusDays(days);
+        this.endDateTime = startDateTime.plus(days, java.time.temporal.ChronoUnit.DAYS);
     }
 }
