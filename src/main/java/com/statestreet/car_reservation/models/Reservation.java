@@ -15,9 +15,9 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private CarType carType;
+    @ManyToOne
+    @JoinColumn(name = "car_inventory_id", nullable = false)
+    private CarInventory carInventory;
 
     @Column(nullable = false)
     private String userName;
@@ -30,13 +30,14 @@ public class Reservation {
 
     protected Reservation() {}
 
-    public Reservation(CarType carType, String userName, Instant startDateTime, int days) {
-        // todo make these exception with controller advice or move validation from here
-        if (days <= 0) throw new IllegalArgumentException("days must be positive");
-        if (startDateTime == null) throw new IllegalArgumentException("startDateTime is required");
-        this.carType = carType;
+    public Reservation(CarInventory carInventory, String userName, Instant startDateTime, int days) {
+        this.carInventory = carInventory;
         this.userName = userName;
         this.startDateTime = startDateTime;
         this.endDateTime = startDateTime.plus(days, java.time.temporal.ChronoUnit.DAYS);
+    }
+
+    public String getCarType() {
+        return carInventory != null ? carInventory.getType() : null;
     }
 }

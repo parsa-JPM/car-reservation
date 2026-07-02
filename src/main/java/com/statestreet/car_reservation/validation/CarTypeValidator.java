@@ -1,33 +1,38 @@
 package com.statestreet.car_reservation.validation;
 
-import com.statestreet.car_reservation.models.CarType;
+import com.statestreet.car_reservation.models.CarInventory;
+import com.statestreet.car_reservation.repositories.CarInventoryRepository;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import org.springframework.stereotype.Component;
 
-import java.util.Arrays;
 import java.util.stream.Collectors;
 
+@Component
 public class CarTypeValidator implements ConstraintValidator<ValidCarType, String> {
 
-    private static final String ALLOWED = Arrays.stream(CarType.values())
-            .map(Enum::name)
-            .collect(Collectors.joining(", "));
+    private final CarInventoryRepository carInventoryRepository;
+
+    public CarTypeValidator(CarInventoryRepository carInventoryRepository) {
+        this.carInventoryRepository = carInventoryRepository;
+    }
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        if (value == null) {
+
+        if (carInventoryRepository.existsByType(value)) {
             return true;
         }
 
-        boolean valid = Arrays.stream(CarType.values())
-                .anyMatch(type -> type.name().equals(value));
+        String allowed = carInventoryRepository.findAll().stream()
+                .map(CarInventory::getType)
+                .sorted()
+                .collect(Collectors.joining(", "));
 
-        if (!valid) {
-            context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("must be one of: " + ALLOWED)
-                    .addConstraintViolation();
-        }
+        context.disableDefaultConstraintViolation();
+        context.buildConstraintViolationWithTemplate("must be one of: " + allowed)
+                .addConstraintViolation();
 
-        return valid;
+        return false;
     }
 }

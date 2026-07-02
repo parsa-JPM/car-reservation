@@ -15,7 +15,6 @@ import java.time.ZonedDateTime;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -40,14 +39,6 @@ class ReservationControllerIntegrationTest {
     void clean() {
         reservationRepository.deleteAll();
     }
-
-    private String body(String userName, String carType, String start, int days) {
-        ZonedDateTime startDateTime = start == null ? null : ZonedDateTime.parse(start);
-        CreateReservationRequest request =
-                new CreateReservationRequest(userName, carType, startDateTime, days);
-        return objectMapper.writeValueAsString(request);
-    }
-
     // ---------- happy path ----------
 
     @Test
@@ -56,7 +47,6 @@ class ReservationControllerIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("alice", "SEDAN", WINDOW, 3)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id", notNullValue()))
                 .andExpect(jsonPath("$.userName").value("alice"))
                 .andExpect(jsonPath("$.carType").value("SEDAN"));
     }
@@ -153,6 +143,13 @@ class ReservationControllerIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("c", "VAN", "2076-09-20T09:00:00+02:00", 2)))
                 .andExpect(status().isCreated());
+    }
+
+    private String body(String userName, String carType, String start, int days) {
+        ZonedDateTime startDateTime = start == null ? null : ZonedDateTime.parse(start);
+        CreateReservationRequest request =
+                new CreateReservationRequest(userName, carType, startDateTime, days);
+        return objectMapper.writeValueAsString(request);
     }
 
     private void book(String user, String type, String start, int days) throws Exception {

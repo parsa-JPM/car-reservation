@@ -1,6 +1,7 @@
 package com.statestreet.car_reservation.controllers;
 
 import com.statestreet.car_reservation.dtos.CreateReservationRequest;
+import com.statestreet.car_reservation.dtos.ReservationResponse;
 import com.statestreet.car_reservation.models.Reservation;
 import com.statestreet.car_reservation.services.ReservationService;
 import jakarta.validation.Valid;
@@ -22,8 +23,8 @@ public class ReservationController {
     }
 
     @PostMapping
-    public ResponseEntity<Reservation> create(@Valid @RequestBody CreateReservationRequest request) {
+    public ResponseEntity<ReservationResponse> create(@Valid @RequestBody CreateReservationRequest request) {
         Reservation reservation = reservationService.reserve(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(reservation);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ReservationResponse.from(reservation));
     }
 }
