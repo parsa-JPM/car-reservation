@@ -23,7 +23,7 @@ public class ReservationService {
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public Reservation reserve(CreateReservationRequest request) {
-        CarType carType = request.carType();
+        CarType carType = CarType.valueOf(request.carType());
         Instant start = request.startDateTime().toInstant();
         Instant end = start.plus(request.days(), ChronoUnit.DAYS);
 
